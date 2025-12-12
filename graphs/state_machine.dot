@@ -1,0 +1,36 @@
+---
+State Machine
+---
+stateDiagram-v2
+  direction LR
+  classDef s_default fill:white,color:black
+  classDef s_inactive fill:white,color:black
+  classDef s_parallel color:black,fill:white
+  classDef s_active color:red,fill:darksalmon
+  classDef s_previous color:blue,fill:azure
+  
+  state "connected" as connected
+  Class connected s_active
+  state "idle" as idle
+  Class idle s_default
+  state "downlink" as downlink
+  Class downlink s_default
+  state "uplink" as uplink
+  Class uplink s_default
+  state "paging" as paging
+  Class paging s_previous
+  state "psm" as psm
+  Class psm s_default
+  
+  connected --> idle: rrc_inactivity_expired_event
+  connected --> uplink: ul_data_available_event
+  connected --> downlink: dl_data_available_event
+  paging --> connected: dl_data_available_event | ul_grant_received_event
+  paging --> psm: ul_grant_rejected
+  paging --> idle: dl_data_unavailable_event
+  downlink --> connected: dl_data_transfer_event
+  uplink --> connected: ul_data_transfer_event
+  idle --> psm: t3324_expired_event
+  idle --> paging: edrx_expired_event | ul_packet_generated_with_grant_event
+  psm --> paging: ul_packet_generated_with_grant_event | t3412_expired_event
+  [*] --> connected
